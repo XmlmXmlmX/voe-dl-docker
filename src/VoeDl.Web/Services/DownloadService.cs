@@ -427,7 +427,7 @@ public sealed class DownloadService
             try
             {
                 tempCookieFile = await _cookieStore.CreateTempCookieFileAsync();
-                exitCode = await RunYtDlpAsync(sourceUrl, outputTemplate, logCallback, cancellationToken, tempCookieFile);
+                exitCode = await RunYtDlpAsync(sourceUrl, outputTemplate, mediaType, logCallback, cancellationToken, tempCookieFile);
             }
             finally
             {
@@ -1271,6 +1271,7 @@ public sealed class DownloadService
     private async Task<int> RunYtDlpAsync(
         string mediaUrl,
         string outputTemplate,
+        string mediaType,
         Action<string> log,
         CancellationToken ct,
         string? cookieFilePath = null)
@@ -1286,7 +1287,6 @@ public sealed class DownloadService
                 "--no-warnings",
                 "--geo-bypass",
                 "--no-check-certificate",
-                "-f", "best",
                 "--socket-timeout", "30",
                 "--retries", "3",
                 "--fragment-retries", "3",
@@ -1298,6 +1298,9 @@ public sealed class DownloadService
             UseShellExecute = false,
             CreateNoWindow = true,
         };
+
+        psi.ArgumentList.Add("-f");
+        psi.ArgumentList.Add(mediaType == "hls" ? "bestvideo*+bestaudio/best" : "best");
 
         AddYtDlpCookiesIfConfigured(psi, log, cookieFilePath);
 

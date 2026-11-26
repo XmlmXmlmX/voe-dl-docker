@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [Unreleased] - HLS / M3U8 Stream Support
+
+### Changed
+- HLS downloads now let yt-dlp select and combine separate video and audio tracks, supporting master playlists such as Arte's.
+- Documented direct `.m3u8` URL downloads.
+
 ## [Unreleased] - Fix HTTP 400 and blazor.web.js 404 in Docker / TrueNAS Scale
 
 ### Fixed

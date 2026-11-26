@@ -217,6 +217,10 @@ Without this, encryption keys are lost on container restart and old tokens can't
 
 Downloaded videos are saved to the configured download directory (default `/downloads` inside the container, mapped to `./downloads` on the host).
 
+### HLS / M3U8 streams
+
+Direct HLS playlist URLs ending in `.m3u8` can be pasted into the URL field, including Arte manifest URLs. yt-dlp downloads the stream and combines separate video and audio tracks when necessary; the Docker image includes the required `ffmpeg`.
+
 ## 🔎 MediathekViewWeb-Suche
 
 Die App kann jetzt auch MediathekViewWeb-Ergebnisse über den RSS-Feed durchsuchen. Gib einen Suchbegriff in der neuen MediathekViewWeb-Suche ein und lade gefundene Videos direkt aus der Ergebnisliste herunter.

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using MudBlazor;
 using MudBlazor.Services;
 using NSubstitute;
 using VoeDl.Web.Components.Pages;
@@ -20,7 +21,7 @@ namespace VoeDl.Tests;
 /// </summary>
 public sealed class HomePageTests : TestContext
 {
-    private const string DownloadButtonText = "Download (automatisch)";
+    private const string DownloadButtonText = "Download starten";
     private readonly IJobManagerService _jobManager;
 
     public HomePageTests()
@@ -56,16 +57,22 @@ public sealed class HomePageTests : TestContext
         JSInterop.Mode = JSRuntimeMode.Loose;
     }
 
+    private IRenderedComponent<Home> RenderHome()
+    {
+        RenderComponent<MudPopoverProvider>();
+        return RenderComponent<Home>();
+    }
+
     [Fact]
     public async Task ClickingDownloadButton_WithValidUrl_EnqueuesUrl()
     {
         // Arrange
         const string testUrl = "https://voe.sx/abc123";
-        var cut = RenderComponent<Home>();
+        var cut = RenderHome();
 
         // Act: type a URL into the text area
         var textarea = cut.Find("textarea");
-        await textarea.ChangeAsync(new() { Value = testUrl });
+        await textarea.InputAsync(new() { Value = testUrl });
 
         // Act: click the "Download starten" button
         var downloadButton = cut.FindAll("button")
@@ -77,10 +84,25 @@ public sealed class HomePageTests : TestContext
     }
 
     [Fact]
+    public async Task ClickingDownloadButton_WithDirectHlsUrl_EnqueuesUrlUnchanged()
+    {
+        const string hlsUrl = "https://manifest-arte.akamaized.net/api/manifest/v1/Generate/example/VO/127960-000-A.m3u8";
+        var cut = RenderHome();
+
+        await cut.Find("textarea").InputAsync(new() { Value = hlsUrl });
+
+        var downloadButton = cut.FindAll("button")
+            .First(b => b.TextContent.Contains("Download starten", StringComparison.OrdinalIgnoreCase));
+        await downloadButton.ClickAsync(new());
+
+        _jobManager.Received(1).Enqueue(hlsUrl);
+    }
+
+    [Fact]
     public async Task ClickingDownloadButton_WithEmptyInput_DoesNotEnqueueAnything()
     {
         // Arrange
-        var cut = RenderComponent<Home>();
+        var cut = RenderHome();
 
         // Act: click download without entering any URL
         var downloadButton = cut.FindAll("button")
@@ -95,7 +117,7 @@ public sealed class HomePageTests : TestContext
     public void HomePageRendersDownloadButton()
     {
         // Arrange & Act
-        var cut = RenderComponent<Home>();
+        var cut = RenderHome();
 
         // Assert: the button with the expected label is present
         var downloadButton = cut.FindAll("button")
