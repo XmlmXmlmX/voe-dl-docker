@@ -1,3 +1,5 @@
+# Repository Archived - Use https://github.com/CatNoir2006/jellyfin-plugin-MediathekViewDL
+
 # voe-dl
 
 A downloader for videos hosted on [voe.sx](https://voe.sx), now rewritten in **C# / .NET 10** with a **Blazor Server** web interface.
